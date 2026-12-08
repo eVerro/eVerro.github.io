@@ -80,7 +80,12 @@ const archive = [...archiveMap.values()];
     <header class="site-header">
       <div class="wrap header-inner">
         <a class="site-title" href="/" rel="home">{siteTitle}</a>
-        <nav class="main-navigation" aria-label="Główne menu">
+        <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+            <path fill="currentColor" d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z" />
+          </svg>
+        </button>
+        <nav id="site-menu" class="main-navigation" aria-label="Główne menu">
           <ul>
             {
               nav.map((i) => (
@@ -100,6 +105,17 @@ const archive = [...archiveMap.values()];
         </nav>
       </div>
     </header>
+
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>(".nav-toggle");
+      const menu = document.getElementById("site-menu");
+      if (toggle && menu) {
+        toggle.addEventListener("click", () => {
+          const open = menu.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(open));
+        });
+      }
+    </script>
 
     <div class="site-banner">
       <img
