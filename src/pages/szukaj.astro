@@ -1,0 +1,83 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+
+const posts = (await getCollection("posts")).filter((p) => !p.data.draft);
+const pages = await getCollection("pages");
+
+const strip = (s: string) =>
+  s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+const index = [
+  ...posts.map((e) => ({ kind: "Wpis", ...row(e) })),
+  ...pages.map((e) => ({ kind: "Strona", ...row(e) })),
+];
+
+function row(e: any) {
+  return {
+    title: e.data.title,
+    url: `/${e.id}/`,
+    snippet: strip(e.data.description ?? e.body ?? "").slice(0, 160),
+    haystack: strip(`${e.data.title} ${e.data.description ?? ""} ${e.body ?? ""}`).toLowerCase(),
+  };
+}
+---
+
+<Base title="Szukaj" description="Wyniki wyszukiwania na blogu Data Ninjas.">
+  <h1 class="entry-title">Szukaj</h1>
+  <form class="search-form search-page-form" role="search" action="/szukaj/" method="get">
+    <input type="search" name="q" class="search-field" placeholder="Search &hellip;" aria-label="Szukaj" />
+    <button type="submit" class="search-submit" aria-label="Szukaj">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path fill="currentColor" d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z" />
+      </svg>
+    </button>
+  </form>
+
+  <p class="search-count" hidden></p>
+  <ul class="search-results"></ul>
+  <p class="search-empty" hidden>Brak wyników. Spróbuj innego słowa.</p>
+
+  <script type="application/json" id="search-index" set:html={JSON.stringify(index)} />
+
+  <script>
+    const data = JSON.parse(
+      document.getElementById("search-index")!.textContent || "[]",
+    ) as { kind: string; title: string; url: string; snippet: string; haystack: string }[];
+    const form = document.querySelector<HTMLFormElement>(".search-page-form")!;
+    const field = form.querySelector<HTMLInputElement>(".search-field")!;
+    const list = document.querySelector<HTMLUListElement>(".search-results")!;
+    const count = document.querySelector<HTMLElement>(".search-count")!;
+    const empty = document.querySelector<HTMLElement>(".search-empty")!;
+
+    function run(q: string) {
+      const needle = q.trim().toLowerCase();
+      list.innerHTML = "";
+      if (!needle) {
+        count.hidden = true;
+        empty.hidden = true;
+        return;
+      }
+      const hits = data.filter((d) => d.haystack.includes(needle));
+      count.hidden = false;
+      count.textContent = `Znaleziono ${hits.length} ${hits.length === 1 ? "wynik" : "wyników"} dla „${q.trim()}".`;
+      empty.hidden = hits.length > 0;
+      for (const h of hits) {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${h.url}">${h.title}</a> <span class="kind">${h.kind}</span><p>${h.snippet}…</p>`;
+        list.appendChild(li);
+      }
+    }
+
+    const initial = new URLSearchParams(location.search).get("q") || "";
+    if (initial) {
+      field.value = initial;
+      run(initial);
+    }
+    field.addEventListener("input", () => run(field.value));
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      run(field.value);
+    });
+  </script>
+</Base>

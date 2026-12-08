@@ -1,0 +1,102 @@
+---
+import quiz from "../data/databricks-quiz.json";
+const letters = ["A", "B", "C", "D", "E", "F"];
+---
+
+<section class="quiz" aria-label="Quiz">
+  <div class="quiz-bar">
+    <p class="quiz-intro">
+      {quiz.length} pytań, jednokrotny wybór. Zaznacz odpowiedzi i sprawdź wynik.
+    </p>
+    <div class="quiz-result" hidden></div>
+  </div>
+
+  <form class="quiz-form">
+    {
+      quiz.map((q, qi) => (
+        <fieldset class="quiz-q" data-qi={qi}>
+          <legend>
+            <span class="qnum">{q.n}.</span>
+            <span class="qtext" set:html={q.question} />
+          </legend>
+          <ul class="quiz-options">
+            {q.options.map((o, oi) => (
+              <li class="quiz-option" data-correct={o.correct ? "1" : "0"}>
+                <label>
+                  <input type="radio" name={`q${qi}`} value={oi} />
+                  <span class="opt-letter">{letters[oi]}</span>
+                  <span class="opt-text">{o.text}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div class="quiz-exp" hidden>
+            <strong>Wyjaśnienie:</strong>
+            <span set:html={q.explanation} />
+          </div>
+        </fieldset>
+      ))
+    }
+
+    <div class="quiz-actions">
+      <button type="submit" class="quiz-submit">Sprawdź wynik</button>
+      <button type="button" class="quiz-reset" hidden>Spróbuj ponownie</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>(".quiz-form");
+  if (form) {
+    const section = form.closest(".quiz")!;
+    const result = section.querySelector<HTMLElement>(".quiz-result")!;
+    const submit = form.querySelector<HTMLButtonElement>(".quiz-submit")!;
+    const reset = form.querySelector<HTMLButtonElement>(".quiz-reset")!;
+    const questions = Array.from(form.querySelectorAll<HTMLElement>(".quiz-q"));
+
+    const grade = (e: Event) => {
+      e.preventDefault();
+      let correct = 0;
+      for (const q of questions) {
+        const options = Array.from(q.querySelectorAll<HTMLElement>(".quiz-option"));
+        const chosen = q.querySelector<HTMLInputElement>("input:checked");
+        for (const opt of options) {
+          const input = opt.querySelector<HTMLInputElement>("input")!;
+          input.disabled = true;
+          const isCorrect = opt.dataset.correct === "1";
+          if (isCorrect) opt.classList.add("is-correct");
+          if (input.checked && !isCorrect) opt.classList.add("is-wrong");
+        }
+        if (chosen && options[Number(chosen.value)].dataset.correct === "1") {
+          correct++;
+        }
+        const exp = q.querySelector<HTMLElement>(".quiz-exp");
+        if (exp) exp.hidden = false;
+      }
+      const total = questions.length;
+      const pct = Math.round((correct / total) * 100);
+      result.hidden = false;
+      result.textContent = `Twój wynik: ${correct} / ${total} (${pct}%)`;
+      submit.hidden = true;
+      reset.hidden = false;
+      result.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+
+    form.addEventListener("submit", grade);
+    reset.addEventListener("click", () => {
+      form.reset();
+      for (const q of questions) {
+        for (const opt of q.querySelectorAll<HTMLElement>(".quiz-option")) {
+          opt.classList.remove("is-correct", "is-wrong");
+          opt.querySelector<HTMLInputElement>("input")!.disabled = false;
+        }
+        const exp = q.querySelector<HTMLElement>(".quiz-exp");
+        if (exp) exp.hidden = true;
+      }
+      result.hidden = true;
+      submit.hidden = false;
+      reset.hidden = true;
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+</script>

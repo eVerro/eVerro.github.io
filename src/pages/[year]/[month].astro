@@ -1,0 +1,54 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const posts = (await getCollection("posts")).filter((p) => !p.data.draft);
+  const groups = new Map<string, typeof posts>();
+  for (const p of posts) {
+    const y = p.data.pubDate.getFullYear();
+    const m = String(p.data.pubDate.getMonth() + 1).padStart(2, "0");
+    const key = `${y}-${m}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(p);
+  }
+  return [...groups.entries()].map(([key, items]) => {
+    const [year, month] = key.split("-");
+    const label = items[0].data.pubDate.toLocaleDateString("pl-PL", {
+      year: "numeric",
+      month: "long",
+    });
+    const sorted = items.sort(
+      (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+    );
+    return { params: { year, month }, props: { posts: sorted, label } };
+  });
+}
+
+const { posts, label } = Astro.props;
+const fmt = (d: Date) =>
+  d.toLocaleDateString("pl-PL", { year: "numeric", month: "long", day: "numeric" });
+---
+
+<Base title={`Archiwum: ${label}`} description={`Wpisy z ${label}.`}>
+  <h1 class="entry-title">Archiwum: {label}</h1>
+  <div class="post-list">
+    {
+      posts.map((p) => (
+        <article class="post-card">
+          {p.data.heroImage && (
+            <a class="card-media" href={`/${p.id}/`}>
+              <img src={p.data.heroImage} alt={p.data.title} loading="lazy" />
+            </a>
+          )}
+          <h2 class="card-title">
+            <a href={`/${p.id}/`}>{p.data.title}</a>
+          </h2>
+          <p class="meta">{fmt(p.data.pubDate)}</p>
+          {p.data.description && <p class="excerpt">{p.data.description}</p>}
+          <a class="more" href={`/${p.id}/`}>Czytaj dalej &rarr;</a>
+        </article>
+      ))
+    }
+  </div>
+</Base>

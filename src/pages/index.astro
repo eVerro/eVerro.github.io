@@ -1,0 +1,33 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+
+const posts = (await getCollection("posts"))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString("pl-PL", { year: "numeric", month: "long", day: "numeric" });
+---
+
+<Base title="Data Ninjas" description="Keep coding and stay ninja!">
+  <div class="post-list">
+    {
+      posts.map((p) => (
+        <article class="post-card">
+          {p.data.heroImage && (
+            <a class="card-media" href={`/${p.id}/`}>
+              <img src={p.data.heroImage} alt={p.data.title} loading="lazy" />
+            </a>
+          )}
+          <h2 class="card-title">
+            <a href={`/${p.id}/`}>{p.data.title}</a>
+          </h2>
+          <p class="meta">{fmt(p.data.pubDate)}</p>
+          {p.data.description && <p class="excerpt">{p.data.description}</p>}
+          <a class="more" href={`/${p.id}/`}>Czytaj dalej &rarr;</a>
+        </article>
+      ))
+    }
+  </div>
+</Base>
