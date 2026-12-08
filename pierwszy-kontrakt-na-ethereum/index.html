@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="pl"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pierwszy kontrakt na Ethereum - Data Ninjas</title><meta name="description" content="Czas rozpocząć prawdziwą przygodę z blockchain, zbudujmy nasz pierwszy kontrakt na Ethereum. Przed kodowaniem, zachęcam do zapoznania się z Wstęp do Ethereum. P"><link rel="canonical" href="https://dataninjas.pl/pierwszy-kontrakt-na-ethereum/"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/_astro/_slug_.BeNAsxXl.css"></head> <body> <header class="site-header"> <div class="wrap header-inner"> <a class="site-title" href="/" rel="home">Data Ninjas</a> <button class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-menu"> <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"> <path fill="currentColor" d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"></path> </svg> </button> <nav id="site-menu" class="main-navigation" aria-label="Główne menu"> <ul> <li class> <a href="/databricks/">Databricks</a>  </li><li class="has-children"> <a href="/blockchain/">Blockchain</a> <ul class="sub-menu"> <li><a href="/platformy/">Platformy</a></li> </ul> </li><li class> <a href="/o-mnie/">O mnie</a>  </li> </ul> </nav> </div> </header> <script type="module">const e=document.querySelector(".nav-toggle"),t=document.getElementById("site-menu");e&&t&&e.addEventListener("click",()=>{const n=t.classList.toggle("open");e.setAttribute("aria-expanded",String(n))});</script> <div class="site-banner"> <img src="/wp-content/uploads/2023/11/cropped-data_ninjas_blog_final_background.png" alt="Data Ninjas - Keep coding and stay ninja!"> </div> <div class="site-content wrap"> <main id="primary" class="content-area">  <article class="entry"> <h1 class="entry-title">Pierwszy kontrakt na Ethereum</h1> <p class="meta">7 kwietnia 2018</p> <img class="entry-hero" src="/wp-content/uploads/2018/04/Pierwszy-kontrakt.png" alt="Pierwszy kontrakt na Ethereum"> <div class="entry-body"> <p>Czas rozpocząć prawdziwą przygodę z <strong>blockchain</strong>, zbudujmy nasz pierwszy kontrakt na <strong>Ethereum</strong>.</p>
+<p>Przed kodowaniem, zachęcam do zapoznania się z <a href="/wstep-do-ethereum/" target="_blank" rel="noopener">Wstęp do Ethereum</a>.</p>
+<h2>Przygotowanie środowiska</h2>
+<h3>node.js</h3>
+Instalujemy środowisko uruchomieniowe <strong><a href="https://nodejs.org/en/" target="_blank" rel="noopener">node.js</a> </strong>- skorzystamy z managerem pakietów <strong>npm.</strong>
+<h3>testrpc</h3>
+Za pomocą <strong>npm</strong> instalujemy <strong>testrpc</strong> - dzięki niemu stworzymy wirtualne środowisko <strong>Ethereum</strong> do testowania naszej aplikacji. Czemu wirtualne? Bo lepiej przetestować swoje rozwiązanie, zanim je umieścimy w sieci i nasz <strong>kontrakt</strong> pochłonie ogromne ilości <strong>Ethereum</strong>. Jak jest dostępne środowisko testowe, to trzeba korzystać!
+<p>[code lang=“powershell”]
+npm install -g ethereumjs-testrpc
+testrpc
+[/code]</p>
+<img class="alignnone size-full wp-image-153" src="/wp-content/uploads/2018/04/uruchomienie_testrpc_2.jpg" alt="" width="640" height="533">
+<p>Po wpisaniu <strong>testrpc</strong>, nasza wirtualna sieć do testów powinna się uruchomić i nasłuchiwać na jakimś porcie. Aplikację <strong>testrpc </strong>zostawiamy uruchomioną w tle i spróbujemy podłączyć się do naszej wirtualnej sieci.</p>
+<h3>truffle</h3>
+Bardzo popularny framework do pisania własnych aplikacji na <strong>Ethereum</strong>. Instalujemy go za pomocą <strong>npm</strong> (otwieramy drugie okno <strong>Node.js</strong>, nasz serwer <strong>testrpc</strong> niech sobie chodzi):
+<p>[code lang=“powershell”]
+npm install -g truffle
+[/code]</p>
+<p>Po instalacji przygotujmy nasz pierwszy projekt:</p>
+<p>[code lang=“powershell”]
+mkdir pierwszy-kontrakt
+cd pierwszy-kontrakt
+truffle init
+[/code]</p>
+<img class="alignnone size-full wp-image-161" src="/wp-content/uploads/2018/04/truffle-init.jpg" alt="" width="640" height="238">
+<p>Sprawdźmy, co dla nasz przygotował <strong>truffle </strong>w katalogu <strong>pierwszy-kontrakt</strong>:
+<img class="alignnone size-full wp-image-163" src="/wp-content/uploads/2018/04/katalog_pierwszy_kontrakt.png" alt="" width="640" height="147"></p>
+<ul>
+ 	<li>katalog <strong>contracts</strong> - nasze kontrakty napisane w języku <strong>Solidity</strong></li>
+ 	<li>katalog <strong>migrations </strong>- skrypty do deploya naszych kontraktów</li>
+ 	<li>katalog <strong>test</strong> - nasze scenariusze testowe napisane w języku <strong>Solidity</strong> lub <strong>Javascript</strong></li>
+ 	<li>pliki <strong>truffle.js/truffle-config.js</strong> - pliki konfiguracyjne</li>
+</ul>
+ 
+<p>Przygotujmy plik konfiguracyjny <strong>truffle.js </strong>(przede wszystkim musimy mu wskazać adres naszej testowej sieci <strong>Ethereum</strong>):</p>
+<p>[code lang=“javascript”]
+module.exports = {
+networks: {
+development: {
+host: “localhost”,
+port: 8545, //mój testrpc działa na tym porcie
+network_id: ”*”
+}
+}
+};
+[/code]</p>
+<p>Spróbujmy skompilować nasz pusty projekt:</p>
+<p>[code lang=“powershell”] truffle.cmd compile [/code]</p>
+<img class="size-full wp-image-167 alignnone" src="/wp-content/uploads/2018/04/truffle-compile.png" alt="" width="640" height="58">
+<p>Projekt się zbudował i odpowiednie pliki <strong>JSON</strong> pojawiły się w katalogu <strong>build</strong>. Czemu użyłem <strong>truffle.cmd</strong>? Używam Windowsowego <strong>Command Prompt</strong> i pliki z rozszerzenie <strong>.JS</strong> są traktowane jako plik wykonywalny (dokładny opis problemu <a href="http://truffleframework.com/docs/advanced/configuration" target="_blank" rel="noopener">tutaj</a>).</p>
+<h2>Pierwszy kontrakt na Ethereum</h2>
+Środowisko przygotowane, stwórzmy nasz pierwszy projekt oparty o <a href="https://poex.io/about" target="_blank" rel="noopener">Proof of Existence</a>. Będziemy potwierdzali autentyczność dokumentów (podobny koncept jaki jest <a href="https://businessinsider.com.pl/technologie/blockchain/pko-bp-wdraza-blockchain-ze-startupem-coinfirm/3vdf4ln" target="_blank" rel="noopener">wdrażany w PKO BP</a> przez firmę <a href="http://coinfirmlab.com" target="_blank" rel="noopener">Coinfirm</a>).
+<p>Tworzymy nasz pierwszy kontrakt:</p>
+<p>[code lang=“powershell”] truffle.cmd create contract ProofOfExistence1 [/code]</p>
+<p>Otwieramy plik <strong>ProofOfExistence1.sol</strong>, który został stworzony w katalogu <strong>contracts</strong> (ja na razie używam <a href="https://notepad-plus-plus.org/" target="_blank" rel="noopener"><strong>Notepad++</strong></a>). Zabieramy się do pisania naszego pierwszego <strong>kontraktu</strong>.</p>
+<p>[code lang=“javascript”]
+pragma solidity ^0.4.4;</p>
+<p>// Proof of Existence contract, version 1
+contract ProofOfExistence1 {
+// state
+bytes32 public proof;</p>
+<p>// calculate and store the proof for a document
+// transactional function
+function notarize(string document) public {
+proof = proofFor(document);
+}
+// helper function to get a document’s sha256
+// read-only function
+function proofFor(string document) public constant returns (bytes32) {
+return sha256(document);
+}
+}
+[/code]</p>
+<p>Kod zaczerpnięty od <a href="https://blog.zeppelin.solutions/the-hitchhikers-guide-to-smart-contracts-in-ethereum-848f08001f05" target="_blank" rel="noopener">Manuel Araoz</a>.</p>
+<p>Słowo kluczowe <strong>contract</strong> możemy porównać do <strong>class</strong> znanych z innych języków obiektowych. Mamy naszą definicję obiektu <strong>ProofOfExistence1</strong>, a w nim:</p>
+<ul>
+ 	<li><b>proof - state</b>, przechowujemy w tej zmiennej skrót <strong>sha256</strong> naszego dokumentu (nasz stan obiektu)</li>
+ 	<li><strong>notarize - transactional function</strong>, wyliczamy skrót dla naszego dokumentu i zapisujemy go w zmiennej (funkcja zmieniająca stan naszego obiektu)</li>
+ 	<li><strong>proofFor - read-only function</strong>, funkcja wykonująca wbudowaną kryptograficzną funkcje <a href="https://en.wikipedia.org/wiki/SHA-2" target="_blank" rel="noopener">sha256 </a>(funkcja skrótu) i zwracająca wynik (zwróćcie uwagę że funkcja nie zmienia stanu naszego obiektu)</li>
+</ul>
+Czas wrzucić nasz kod do <strong>blockchaina</strong>. Przygotujmy plik migracyjny, który przeniesie nasz <strong>kontrakt</strong> do wirtualnej sieci (tworzymy plik <strong>2_deploy_contracts.js</strong> w katalogu <strong>migrations</strong>):
+<p>[code lang=“javascript”]
+var ProofOfExistence1 = artifacts.require(”./ProofOfExistence1.sol”);</p>
+<p>module.exports = function(deployer) {
+deployer.deploy(ProofOfExistence1);
+};
+[/code]</p>
+<p>Zobaczmy nasz <strong>kontrakt</strong> w akcji:</p>
+<p>[code lang=“powershell”]
+truffle.cmd migrate
+[/code]</p>
+<img class="alignnone size-full wp-image-236" src="/wp-content/uploads/2018/04/truffle-migrate.png" alt="" width="640" height="478">
+<p>Migracja wykonała za nas kompilację i użyła plików migracyjnych do przeniesienia naszego <strong>kontraktu</strong> do wirtualnej sieci (więcej o <a href="http://truffleframework.com/docs/getting_started/migrations" target="_blank" rel="noopener">migracji</a>).</p>
+<p>Spójrzmy na naszą wirtualną sieć:
+<img class="alignnone size-full wp-image-241" src="/wp-content/uploads/2018/04/testrpc_migrate_truffle.png" alt="" width="640" height="721">
+W naszym prywatnym <strong>blockchainie</strong> powstały trzy transakcje:</p>
+<ul>
+ 	<li>block 1 - stworzenie kontraktu <strong>Migrations </strong>(wygenerowany przez framework <strong>truffle</strong>)</li>
+ 	<li>block 2 - wywołanie funkcji <strong>setCompleted </strong>i zapisanie informacji w kontrakcie <strong>Migrations</strong> o <strong>last_completed_migration</strong></li>
+ 	<li>block 3 - stworzenie naszego kontraktu <strong>ProofOfExistence1</strong></li>
+</ul>
+<h2>Interakcja z pierwszym kontraktem</h2>
+Nasz kod trafił do sieci <strong>blockchain</strong>, sprawdźmy go w akcji! Do tego celu użyjemy konsoli dostarczonej przez <strong>Truffle</strong>:
+<p>[code lang=“javascript”]
+truffle.cmd console</p>
+<p>// pobieramy nasz kontrakt
+truffle(development)> var poe =
+ProofOfExistence1.at(ProofOfExistence1.address)</p>
+<p>// sprawdzamy adres naszego kontraktu
+truffle(development)> poe.address
+0x216eb7977e390409e1ceb78f33b889c8cd0d108f
+// taki adres przypisała nam sieć podczas tworzenia kontraktu (trzeci block)</p>
+<p>// zarejestrujemy pierwszy dokument
+truffle(development)> poe.notarize(‘Kopalnia Programisty’)
+{ tx: ‘0x30f…106’,
+receipt:
+{ transactionHash: ‘0x30f…106’,
+transactionIndex: 0,
+blockHash: ‘0x17a…12a’,
+blockNumber: 5,
+gasUsed: 44545,
+cumulativeGasUsed: 44545,
+contractAddress: null,
+logs: [],
+status: 1 },
+logs: [] }
+// ta funkcja zmienia stan naszego kontraktu (state)
+// za zmianę zapłaciliśmy gas</p>
+<p>// sprawdźmy jaki skrót powinien powstać dla naszego dokumentu
+truffle(development)> poe.proofFor(‘Kopalnia Programisty’)
+0x847b5ffe880c7dacc37fe5c2273530b83e4f410248fb852829a8c6d7b9e42f6a
+// darmowa funkcja (nie zmieniamy stanu kontraktu)</p>
+<p>// sprawdźmy jaki skrót został zapisany w naszym kontrakcie (state)
+truffle(development)> poe.proof()
+0x847b5ffe880c7dacc37fe5c2273530b83e4f410248fb852829a8c6d7b9e42f6a
+// mamy taki sam wynik, sukces!
+[/code]</p>
+<p>Nasz prosty kontrakt działa! W następnym kroku <a href="/testy-i-ulepszanie-kontraktu-part1/">ulepszymy jego działanie oraz zautomatyzujemy testy</a>.</p>
+<h3>Przydatne materiały:</h3>
+<ul>
+ 	<li><a href="https://blog.zeppelin.solutions/the-hitchhikers-guide-to-smart-contracts-in-ethereum-848f08001f05" target="_blank" rel="noopener">Przewodnik, z którego korzystałem napisany przez Manuel Araoz</a></li>
+ 	<li><a href="http://solidity.readthedocs.io/en/v0.4.21/solidity-in-depth.html" target="_blank" rel="noopener">Oficjalna dokumentacja języka Solidity</a></li>
+ 	<li><a href="http://truffleframework.com/docs/" target="_blank" rel="noopener">Dokumentacja Truffle</a></li>
+ 	<li><a href="https://poex.io/about" target="_blank" rel="noopener">Poex - przykładowe użycie Proof of Existence dla dokumentów</a></li>
+</ul>  </div> </article>  </main> <aside class="widget-area"> <section class="widget widget-search"> <form class="search-form" role="search" action="/szukaj/" method="get"> <input type="search" name="q" class="search-field" placeholder="Search …" aria-label="Szukaj"> <button type="submit" class="search-submit" aria-label="Szukaj"> <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"> <path fill="currentColor" d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"></path> </svg> </button> </form> </section> <section class="widget widget-about"> <span class="about-tab">O mnie</span> <img class="about-avatar" src="/wp-content/uploads/2023/11/Ninja-Avatar-Concept-Art.png" alt="Karol Mierzejewski"> <p class="about-name">Karol Mierzejewski</p> <ul class="social-links"> <li> <a href="https://www.facebook.com/kopalniapoziomow/" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"> <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"> <path fill="currentColor" d="M13 3h-2.5A3.5 3.5 0 0 0 7 6.5V9H5v3h2v8h3v-8h2.5l.5-3H10V6.5c0-.3.2-.5.5-.5H13z"></path> </svg> </a> </li><li> <a href="https://www.instagram.com/karol.data.ninja/" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"> <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"> <path fill="currentColor" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"></path> </svg> </a> </li><li> <a href="https://www.linkedin.com/in/karol-mierzejewski-217b77165/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"> <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"> <path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM10 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 6V21h-4v-5.3c0-1.3 0-2.9-1.8-2.9s-2 1.4-2 2.8V21h-4z"></path> </svg> </a> </li><li> <a href="https://twitter.com/mierzejewski_k" target="_blank" rel="noopener" aria-label="Twitter" title="Twitter"> <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"> <path fill="currentColor" d="M22 5.9c-.7.3-1.5.6-2.3.7a4 4 0 0 0 1.8-2.2c-.8.5-1.7.8-2.6 1a4 4 0 0 0-6.9 3.7A11.3 11.3 0 0 1 3.1 4.6a4 4 0 0 0 1.2 5.4c-.6 0-1.2-.2-1.8-.5a4 4 0 0 0 3.2 4 4 4 0 0 1-1.8.1 4 4 0 0 0 3.7 2.8A8 8 0 0 1 2 18.1a11.3 11.3 0 0 0 6.1 1.8c7.3 0 11.4-6.1 11.4-11.4v-.5c.8-.6 1.5-1.3 2-2.1z"></path> </svg> </a> </li><li> <a href="https://www.youtube.com/channel/UCNLy-5cqJhG4A18QS115HIw" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"> <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"> <path fill="currentColor" d="M23 12s0-3.2-.4-4.7a2.5 2.5 0 0 0-1.7-1.8C19.3 5 12 5 12 5s-7.3 0-8.9.5A2.5 2.5 0 0 0 1.4 7.3C1 8.8 1 12 1 12s0 3.2.4 4.7c.2.9.9 1.6 1.7 1.8 1.6.5 8.9.5 8.9.5s7.3 0 8.9-.5a2.5 2.5 0 0 0 1.7-1.8C23 15.2 23 12 23 12zM9.7 15.3V8.7l5.8 3.3z"></path> </svg> </a> </li> </ul> </section> <section class="widget"> <h3 class="widget-title">Ostatnie wpisy</h3> <ul> <li><a href="/sprawdz-swoja-wiedze-z-databricks-certified-data-engineer-associate/">Sprawdź swoją wiedzę z Databricks Certified Data Engineer Associate</a></li><li><a href="/45-pytan-do-egzaminu-databricks-certified-data-engineer-associate/">45 pytań do egzaminu Databricks Certified Data Engineer Associate</a></li><li><a href="/testy-i-ulepszanie-kontraktu-part1/">Testy i ulepszanie kontraktu - part 1</a></li><li><a href="/blockchain-w-e-sporcie/">Blockchain w e-sporcie</a></li><li><a href="/pierwszy-kontrakt-na-ethereum/">Pierwszy kontrakt na Ethereum</a></li> </ul> </section> <section class="widget"> <h3 class="widget-title">Archiwa</h3> <ul> <li><a href="/2024/01/">styczeń 2024</a> <span class="count">(2)</span></li><li><a href="/2018/07/">lipiec 2018</a> <span class="count">(1)</span></li><li><a href="/2018/04/">kwiecień 2018</a> <span class="count">(2)</span></li><li><a href="/2018/03/">marzec 2018</a> <span class="count">(3)</span></li> </ul> </section> </aside> </div> <footer class="site-footer"> <div class="wrap"> <p>&copy; 2026 Data Ninjas. Keep coding and stay ninja!</p> </div> </footer> </body></html>
